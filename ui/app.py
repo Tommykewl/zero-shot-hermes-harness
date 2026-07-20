@@ -5,9 +5,9 @@ import os
 from datetime import datetime
 
 # Import components
-from components.chat import display_chat_interface
-from components.session import initialize_session_state, display_session_info
-from components.visualizations import display_visualization_placeholder
+from ui.components.chat import display_chat_interface
+from ui.components.session import initialize_session_state, display_session_management
+from ui.components.visualizations import display_visualization_placeholder
 
 # Configuration
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000")
