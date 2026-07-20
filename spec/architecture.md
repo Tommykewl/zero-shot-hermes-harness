@@ -1,68 +1,79 @@
-# Architecture
+# UP Police Data Analyst Agent Architecture
 
-> Fill in this section — see comments below.
+## Capabilities
 
----
+The UP Police Data Analyst Agent provides the following capabilities:
 
-## System Overview
+1. **Natural Language Querying**: Investigators can ask questions in plain English about police data (FIR records, suspect information, crime incidents, etc.) and receive accurate, formatted responses.
 
-<!-- FILL IN: One paragraph describing the system at a high level. Who/what interacts with it? -->
+2. **Multi-level Analysis**:
+   - Single suspect lookup with detailed profiles including criminal history, associates, and known associates
+   - Geospatial analysis showing crime hotspots, patrol patterns, and incident clustering
+   - Temporal analysis showing crime trends over time, seasonal patterns, and temporal correlations
+   - Link analysis showing connections between people, places, events, and evidence
+   - Interactive dashboards showing real-time crime statistics and trends
+   - Ranked lists of suspects with evidence scoring and linkage analysis
+   - Timeline reconstruction of events for specific cases or investigations
+   - Exportable reports in PDF and Excel formats for case files and reporting
 
-## Component Map
+3. **Contextual Awareness**: The agent maintains an ongoing investigation session that persists until a case is closed. It maintains a persistent case file that carries filters, context, and investigation state across turns and sessions.
 
-<!-- FILL IN: List the major components and what each does. -->
+4. **Hierarchical Drilling**: Investigators can start with high-level summaries (e.g., crime statistics by district), drill down to specific incident details, and then access raw records when needed.
 
-```
-[Component A]
-    ↓
-[Component B]   ←→   [External Service]
-    ↓
-[Component C]
-```
+5. **Error Handling**: The agent handles errors by automatically retrying with variations and showing attempted approaches when needed.
 
-## Layers
+6. **Compliance and Audit**: 
+   - Strict data residency - no raw data leaves the department's secure network
+   - All queries are logged for compliance and audit purposes
+   - Full audit trail of all queries run for compliance and oversight purposes
 
-<!-- FILL IN: Describe the layers of the system (e.g., API → Agent Loop → Tools → Storage). -->
-
-| Layer | Responsibility |
-|-------|----------------|
-| <!-- layer --> | <!-- responsibility --> |
-
-## Data Flow
-
-<!-- FILL IN: Walk through the main data flow from trigger to output. -->
-
-1. Trigger: <!-- how does the agent start? (cron, webhook, user input, etc.) -->
-2. <!-- step 2 -->
-3. <!-- step 3 -->
-4. Output: <!-- what does the agent produce? -->
-
-## External Dependencies
-
-<!-- FILL IN: APIs, services, databases the agent depends on. -->
-
-| Dependency | Purpose | Failure Mode |
-|------------|---------|--------------|
-| <!-- name --> | <!-- what it does --> | <!-- what happens if it's down --> |
+7. **Performance**: Query results return in under 2 seconds for common queries.
 
 ## Stack
 
-> This project's concrete technology choices (captured at intake, filled by the spec-writer). The generic, every-project rules — model-naming, DB driver, dev port, test environment — live in `harness/patterns/tech-stack.md`; this section is only what **this** project picked.
+- **Language**: Python 3.11+
+- **Framework**: 
+  - FastAPI for the web API and REST endpoints
+  - LangGraph for the agent orchestration and state management
+  - SQLite for local development (agent state, conversation history, caching)
+  - PostgreSQL for production (agent state, conversation history, caching)
+- **LLM Provider**: OpenRouter (access to any model via their API)
+- **Database Access**: 
+  - Direct connection pooling to the existing MsSQL database (department's secure network)
+  - No schema changes required to the existing MsSQL database
+- **Frontend/UI Options** (for access method):
+  - Web UI built with Streamlit or Gradio (running within the department's secure network)
+  - REST API accessible within the department's secure network
+- **Other Dependencies**:
+  - SQLAlchemy for ORM and database abstraction
+  - Python-dotenv for environment management
+  - Pydantic for data validation
+  - Pandas for data manipulation and analysis
+  - Plotly/Matplotlib for basic visualizations (in development phase)
+  - ReportLab or WeasyPrint for PDF export (future phase)
+  - OpenPyXL for Excel export (future phase)
 
-- **Language:** <!-- FILL IN: e.g., Python 3.12 -->
-- **Agent framework:** <!-- FILL IN: e.g., LangGraph / custom / none -->
-- **LLM provider + model:** <!-- FILL IN: e.g., Anthropic / claude-sonnet-4-6 -->
-- **Backend:** <!-- FILL IN: e.g., FastAPI / none -->
-- **Database + ORM:** <!-- FILL IN: e.g., PostgreSQL + SQLAlchemy 2.0 / none -->
-- **Frontend:** <!-- FILL IN: e.g., Next.js / none -->
-- **Dependency management:** <!-- FILL IN: e.g., uv + pyproject.toml -->
+## Architecture Overview
 
-| Key library | Version | Purpose |
-|-------------|---------|---------|
-| <!-- name --> | <!-- ver --> | <!-- purpose --> |
+The agent follows a layered architecture:
 
-**Avoid:** <!-- FILL IN: libraries/patterns explicitly off-limits, and why -->
+1. **Presentation Layer**: 
+   - REST API endpoints (FastAPI)
+   - Optional Web UI (Streamlit/Gradio)
 
-## Deployment Model
+2. **Application Layer**:
+   - Agent orchestration (LangGraph)
+   - Session management and state persistence
+   - Query logging and audit trail
+   - Error handling and retry mechanisms
 
-<!-- FILL IN: How does this run? (local script, cloud function, long-running service, etc.) -->
+3. **Data Access Layer**:
+   - Connection pooling to MsSQL database
+   - SQL query generation from natural language
+   - Result formatting and visualization preparation
+   - Caching layer (using SQLite/PostgreSQL for frequent queries)
+
+4. **Infrastructure Layer**:
+   - Environment configuration
+   - Logging and monitoring
+   - Security measures (ensuring no data leaves secure network)

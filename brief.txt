@@ -1,0 +1,38 @@
+Data analyst agent for UP Police to query and get data from a large MsSQL DB with low latency and less load on the DB.
+
+The agent works on multiple data domains: crime incident reports (FIRs, NCRs), criminal records and warrants database, vehicle registration and traffic challans, emergency call logs and dispatch records, crime scene photographs and forensic reports, witness statements and call detail records.
+
+It produces: tabular reports with filters and sorting, interactive charts/dashboard visualizations, natural language summaries with insights, exportable CSV/Excel files, interactive dashboards, ranked lists of suspects with evidence, timelines of events for cases.
+
+Usage pattern: Ongoing investigative session across multiple turns, as needed for investigations, open-ended investigation until case closed. Used by police officers during patrol shifts, investigative detectives during investigations, analysts in crime bureau preparing reports, senior officers for daily briefings.
+
+Multi-item handling: Hierarchical drilling - summary → details → raw records.
+
+Memory & state: Maintains a case file that persists across sessions.
+
+When things go wrong: Retry automatically - automatically retry with variations.
+
+Non-negotiables: Query results must return in under 2 seconds for common queries, no raw data leaves the department's secure network, must work with existing MsSQL DB without requiring schema changes, full audit trail of all queries run for compliance.
+
+Analysis/reasoning depth: Single suspect lookup - detailed profile on one person, geospatial analysis - crime hotspots and patrols, temporal analysis - crime trends over time, link analysis - connections between people, places, events.
+
+Output richness: Tabular reports with filters and sorting, interactive charts/dashboard visualizations, natural language summaries with insights, exportable CSV/Excel files.
+
+Proactive intelligence: Only answers? suggests follow-ups? flags anomalies? (Not explicitly specified, but given the investigative nature, it should suggest follow-ups and flag anomalies.)
+
+Integration surface: Standalone, saves back, exports, embeds? (Not explicitly specified, but likely should export and possibly save back reports.)
+
+LLM provider: OpenRouter (any model).
+
+Stack preference: No preference → baseline stack: Python + FastAPI + LangGraph + SQLite (local), PostgreSQL (production).
+
+Access method: Direct connection with connection pooling to the large MsSQL DB for low latency and less load.
+
+Core path for Phase 1: Implement a natural language to SQL query agent that can query the MsSQL DB for crime incident reports and return tabular results with basic filtering, ensuring low latency via connection pooling and respecting data non-exfiltration constraints.
+
+Assumptions: 
+- The MsSQL DB schema is known and stable.
+- The agent will initially support querying the FIR/NCR table as the core capability for Phase 1.
+- Authentication to the MsSQL DB will be handled via environment variables.
+- The agent will be accessed via a REST API (baseline stack).
+- The agent will maintain a conversation memory (session) that stores the current case file context.
